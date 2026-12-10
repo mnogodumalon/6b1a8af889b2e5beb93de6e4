@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCalendarPlus, IconPlayerPlay, IconBulb, IconFlag } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,10 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/quizabend-anlegen', label: { de: 'Quizabend anlegen', en: 'Set up quiz night' }, icon: IconCalendarPlus, description: 'Neuen Quizabend mit Titel, Datum und Link-Kennung anlegen und gleich die Tische des Abends erfassen.' },
+  { path: '/intents/abend-starten', label: { de: 'Abend starten', en: 'Start quiz night' }, icon: IconPlayerPlay, description: 'Einen geplanten Abend auf „Läuft“ setzen, damit Teams über den Link teilnehmen können.' },
+  { path: '/intents/frage-aktivieren', label: { de: 'Frage aktiv schalten', en: 'Activate question' }, icon: IconBulb, description: 'Für den laufenden Abend die Frage auswählen, die jetzt gestellt wird, und sie aktiv schalten.' },
+  { path: '/intents/abend-beenden', label: { de: 'Abend beenden', en: 'End quiz night' }, icon: IconFlag, description: 'Einen laufenden Abend auf „Beendet“ setzen, damit keine Antworten mehr zählen.' },
   // </custom:intents>
 ];
 
@@ -52,7 +57,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

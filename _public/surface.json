@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "rangliste",
+      "component": "RanglisteView",
+      "title": "Rangliste des Abends",
+      "endpoints": [
+        {
+          "entity": "quizabende",
+          "op": "list",
+          "fields": [
+            "titel",
+            "datum"
+          ]
+        },
+        {
+          "entity": "antworten_der_teams",
+          "op": "list",
+          "fields": [
+            "teamname",
+            "tisch",
+            "frage",
+            "gewaehlte_antwort",
+            "abend"
+          ]
+        }
+      ],
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      }
+    },
+    {
+      "slug": "quiz-mitmachen",
+      "component": "QuizMitmachen",
+      "title": "Quiz mitmachen",
+      "endpoints": [
+        {
+          "entity": "quizabende",
+          "op": "list",
+          "fields": [
+            "titel",
+            "datum",
+            "status"
+          ],
+          "scope": "r.v_status == 'laeuft'",
+          "scope_description": "Status des Abends ist „Läuft“"
+        },
+        {
+          "entity": "fragen",
+          "op": "list",
+          "fields": [
+            "fragetext",
+            "antwort_a",
+            "antwort_b",
+            "antwort_c",
+            "antwort_d",
+            "reihenfolge"
+          ],
+          "scope": "r.v_aktiv == True",
+          "scope_description": "Frage ist gerade aktiv ist „true“"
+        },
+        {
+          "entity": "tische",
+          "op": "list",
+          "fields": [
+            "tischnummer"
+          ]
+        },
+        {
+          "entity": "antworten_der_teams",
+          "op": "create",
+          "fields": [
+            "abend",
+            "frage",
+            "gewaehlte_antwort",
+            "teamname",
+            "tisch",
+            "teamcode"
+          ]
+        }
+      ],
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": true
+    }
+  ]
+}

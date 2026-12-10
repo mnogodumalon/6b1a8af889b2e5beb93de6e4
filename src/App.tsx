@@ -23,6 +23,11 @@ const ToolsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FilesPage })));
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 // <custom:imports>
+const IntentQuizabendAnlegenPage = lazy(() => import('@/pages/intents/QuizabendAnlegenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentAbendStartenPage = lazy(() => import('@/pages/intents/AbendStartenPage'));
+const IntentFrageAktivierenPage = lazy(() => import('@/pages/intents/FrageAktivierenPage'));
+const IntentAbendBeendenPage = lazy(() => import('@/pages/intents/AbendBeendenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -118,6 +123,10 @@ export default function App() {
                 <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
                 <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/quizabend-anlegen" element={<Suspense fallback={<DashboardSkeleton />}><IntentQuizabendAnlegenPage /></Suspense>} />
+                <Route path="intents/abend-starten" element={<Suspense fallback={<DashboardSkeleton />}><IntentAbendStartenPage /></Suspense>} />
+                <Route path="intents/frage-aktivieren" element={<Suspense fallback={<DashboardSkeleton />}><IntentFrageAktivierenPage /></Suspense>} />
+                <Route path="intents/abend-beenden" element={<Suspense fallback={<DashboardSkeleton />}><IntentAbendBeendenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}
