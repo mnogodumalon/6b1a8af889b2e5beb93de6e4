@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Einmal im Monat gibt es einen Quizabend im Vereinsheim. Jeder Abend hat einen eigenen Link als QR-Code auf den Tischen. Die Moderatorin schaltet im Büro genau eine Frage aktiv. Gäste öffnen den Link, sehen oben den Abend und groß die aktive Frage mit den Antworten A bis D, wählen eine Antwort und tragen Teamname und Tischnummer ein. Danach zeigt das Handy einen kurzen Teamcode zum Abholen des Preises und einen Knopf „Zur Rangliste“ auf eine zweite Seite mit der Punktetabelle aller Teams dieses Abends. Antworten auf nicht mehr aktive Fragen zählen nicht, und jede Antwort muss zu einem Tisch dieses Abends gehören.",
+    "outside_users": [
+      {
+        "who": "Teilnehmende Teams",
+        "does": "öffnen den Link, beantworten die aktive Frage mit Teamname und Tischnummer und sehen ihren Teamcode"
+      },
+      {
+        "who": "Gäste",
+        "does": "schauen sich die Rangliste des Abends an"
+      }
+    ],
+    "roles": [
+      "Moderatorin"
+    ],
+    "main_tasks": [
+      "Quizabend, Tische und Fragen anlegen",
+      "Genau eine Frage aktiv schalten",
+      "Abend starten und beenden",
+      "Rangliste beobachten"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Moderatorin",
+        "role": "datenverarbeitung",
+        "apps": [
+          "quizabende",
+          "tische",
+          "fragen",
+          "antworten_der_teams"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "quizabend-anlegen",
+      "label": {
+        "de": "Quizabend anlegen",
+        "en": "Set up quiz night"
+      },
+      "description": "Neuen Quizabend mit Titel, Datum und Link-Kennung anlegen und gleich die Tische des Abends erfassen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "quizabende",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "titel": "user",
+            "datum": "user",
+            "link_kennung": "user",
+            "status": "fixed:geplant"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "tische",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "abend": "picked",
+            "tischnummer": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `quizabend-anlegen` — Quizabend anlegen\nNeuen Quizabend mit Titel, Datum und Link-Kennung anlegen und gleich die Tische des Abends erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useQuizabendAnlegenFlow } from '@/lib/journey/flows/QuizabendAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: abend), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Titel, Datum und Link-Kennung des Abends eintragen\n2. Mehrere Tischnummern für diesen Abend erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `quizabende`:\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `datum`: the user enters it (bind it through the layer: form.field/…)\n    - `link_kennung`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `geplant` — set it in the plan step's values, never ask\n- creates `tische` — SEVERAL per run: `flow.lists.tische` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.tische}>` on their own step; the plan creates one record per entry:\n    - `abend`: from the record the user picks in this flow\n    - `tischnummer`: the user enters it (bind it through the layer: form.field/…)\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `abend` picks `quizabende`, but the plan calls 'status' its status field: pass `where: { abend: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Anlegen“ sets status=geplant; „Anlegen und starten“ sets status=laeuft\n- shows: `quizabende.titel`, `quizabende.link_kennung`\n- next flows to offer: `abend-starten`\n\n## Never write these — another flow or a tool owns them\n- `fragen.aktiv` (owner: intent `frage-aktivieren`)\n- `antworten_der_teams.abgegeben_am` (owner: tool `antwortzeit-festhalten`)\n"
+    },
+    {
+      "slug": "abend-starten",
+      "label": {
+        "de": "Abend starten",
+        "en": "Start quiz night"
+      },
+      "description": "Einen geplanten Abend auf „Läuft“ setzen, damit Teams über den Link teilnehmen können.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "quizabende",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:laeuft"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `abend-starten` — Abend starten\nEinen geplanten Abend auf „Läuft“ setzen, damit Teams über den Link teilnehmen können.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAbendStartenFlow } from '@/lib/journey/flows/AbendStarten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `quizabende`: `{...flow.picks.quizabende.select} {...flow.pick('quizabende')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Geplanten Abend auswählen\n2. Abend starten\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `quizabende`:\n    - `status`: fixed value `laeuft` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, datum, link_kennung, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Start zurücknehmen“ sets status=geplant\n- shows: `quizabende.titel`, `quizabende.status`\n- next flows to offer: `frage-aktivieren`\n\n## Never write these — another flow or a tool owns them\n- `quizabende.titel` (owner: intent `quizabend-anlegen`)\n- `quizabende.datum` (owner: intent `quizabend-anlegen`)\n- `quizabende.link_kennung` (owner: intent `quizabend-anlegen`)\n- `tische.abend` (owner: intent `quizabend-anlegen`)\n- `tische.tischnummer` (owner: intent `quizabend-anlegen`)\n- `fragen.aktiv` (owner: intent `frage-aktivieren`)\n- `antworten_der_teams.abgegeben_am` (owner: tool `antwortzeit-festhalten`)\n"
+    },
+    {
+      "slug": "frage-aktivieren",
+      "label": {
+        "de": "Frage aktiv schalten",
+        "en": "Activate question"
+      },
+      "description": "Für den laufenden Abend die Frage auswählen, die jetzt gestellt wird, und sie aktiv schalten.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "fragen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "aktiv": "fixed:true"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `frage-aktivieren` — Frage aktiv schalten\nFür den laufenden Abend die Frage auswählen, die jetzt gestellt wird, und sie aktiv schalten.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFrageAktivierenFlow } from '@/lib/journey/flows/FrageAktivieren';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `fragen`: `{...flow.picks.fragen.select} {...flow.pick('fragen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Laufenden Abend auswählen\n2. Eine Frage dieses Abends auswählen\n3. Frage aktiv schalten\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `fragen`:\n    - `aktiv`: fixed value `true` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, datum, status\n- `fragen` columns reihenfolge, fragetext, punkte, aktiv\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Frage wieder deaktivieren“ sets aktiv=false\n- shows: `fragen.fragetext`, `fragen.aktiv`\n\n## Never write these — another flow or a tool owns them\n- `quizabende.titel` (owner: intent `quizabend-anlegen`)\n- `quizabende.datum` (owner: intent `quizabend-anlegen`)\n- `quizabende.link_kennung` (owner: intent `quizabend-anlegen`)\n- `quizabende.status` (owner: intent `quizabend-anlegen`)\n- `tische.abend` (owner: intent `quizabend-anlegen`)\n- `tische.tischnummer` (owner: intent `quizabend-anlegen`)\n- `antworten_der_teams.abgegeben_am` (owner: tool `antwortzeit-festhalten`)\n"
+    },
+    {
+      "slug": "abend-beenden",
+      "label": {
+        "de": "Abend beenden",
+        "en": "End quiz night"
+      },
+      "description": "Einen laufenden Abend auf „Beendet“ setzen, damit keine Antworten mehr zählen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "quizabende",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:beendet"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `abend-beenden` — Abend beenden\nEinen laufenden Abend auf „Beendet“ setzen, damit keine Antworten mehr zählen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAbendBeendenFlow } from '@/lib/journey/flows/AbendBeenden';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `quizabende`: `{...flow.picks.quizabende.select} {...flow.pick('quizabende')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Laufenden Abend auswählen\n2. Abend beenden\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `quizabende`:\n    - `status`: fixed value `beendet` — set it in the plan step's values, never ask\n\n## Reads\n- `quizabende` columns titel, datum, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Beenden zurücknehmen“ sets status=laeuft\n- shows: `quizabende.titel`, `quizabende.status`\n\n## Never write these — another flow or a tool owns them\n- `quizabende.titel` (owner: intent `quizabend-anlegen`)\n- `quizabende.datum` (owner: intent `quizabend-anlegen`)\n- `quizabende.link_kennung` (owner: intent `quizabend-anlegen`)\n- `tische.abend` (owner: intent `quizabend-anlegen`)\n- `tische.tischnummer` (owner: intent `quizabend-anlegen`)\n- `fragen.aktiv` (owner: intent `frage-aktivieren`)\n- `antworten_der_teams.abgegeben_am` (owner: tool `antwortzeit-festhalten`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "quiz-mitmachen",
+      "purpose": "Teams öffnen den Link ihres Abends und sehen oben den Abend und groß die gerade aktive Frage mit den Antworten A bis D. Sie wählen eine Antwort, wählen ihren Tisch (nur Tische dieses Abends) und tippen den Teamnamen ein. Danach zeigt das Handy den kurzen Teamcode zum Abholen des Preises und einen Knopf „Zur Rangliste“.",
+      "designed": false,
+      "view": false,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "quizabende",
+          "columns": [
+            "titel",
+            "datum",
+            "status"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "laeuft"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "fragen",
+          "columns": [
+            "fragetext",
+            "antwort_a",
+            "antwort_b",
+            "antwort_c",
+            "antwort_d",
+            "reihenfolge"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "aktiv",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "tische",
+          "columns": [
+            "tischnummer"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "abend",
+                "op": "eq",
+                "value": "answer:abend"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "antworten_der_teams",
+          "fields": {
+            "abend": "picked",
+            "frage": "picked",
+            "gewaehlte_antwort": "user",
+            "teamname": "user",
+            "tisch": "picked",
+            "teamcode": "derived:device:der Teamcode dieses Geräts"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [
+        "antworten_der_teams.frage",
+        "antworten_der_teams.tisch"
+      ],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": {
+        "entity": "quizabende",
+        "param": "tor",
+        "link_param": "abend",
+        "refs": {
+          "fragen": "abend",
+          "tische": "abend",
+          "antworten_der_teams": "abend"
+        }
+      },
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `quiz-mitmachen`\nTeams öffnen den Link ihres Abends und sehen oben den Abend und groß die gerade aktive Frage mit den Antworten A bis D. Sie wählen eine Antwort, wählen ihren Tisch (nur Tische dieses Abends) und tippen den Teamnamen ein. Danach zeigt das Handy den kurzen Teamcode zum Abholen des Preises und einen Knopf „Zur Rangliste“.\n\n## Your hook — import it, never rebuild what it owns\n`import { useQuizMitmachenPage } from '@/lib/journey/pages/QuizMitmachen';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useQuizMitmachenPage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `antworten_der_teams` — `page.forms.antworten_der_teams`: `<Bound form={…} name=\"…\" />` for `gewaehlte_antwort`, `teamname`\n  - `frage`: a choice of `fragen` — `<ChoiceGroup {...page.pick('antworten_der_teams', 'frage')!} />`\n  - `tisch`: a choice of `tische` — `<ChoiceGroup {...page.pick('antworten_der_teams', 'tisch')!} />`\n- shows `quizabende` (`page.lists.quizabende.records`, columns `titel`, `datum`, `status`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `fragen` (`page.lists.fragen.records`, columns `fragetext`, `antwort_a`, `antwort_b`, `antwort_c`, `antwort_d`, `reihenfolge`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `tische` (`page.lists.tische.records`, columns `tischnummer`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): custom `c-nur-aktive-frage` „Diese Frage ist nicht mehr aktiv. Die Antwort zählt nicht.“; custom `c-tisch-des-abends` „Diesen Tisch gibt es an diesem Abend nicht.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    },
+    {
+      "slug": "rangliste",
+      "purpose": "Zeigt die Punktetabelle aller Teams dieses Abends: die Antworten der Teams mit Teamname, Tisch und Frage, damit die Punkte je Team ablesbar sind. Erreichbar über den Knopf „Zur Rangliste“.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "quizabende",
+          "columns": [
+            "titel",
+            "datum"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "antworten_der_teams",
+          "columns": [
+            "teamname",
+            "tisch",
+            "frage",
+            "gewaehlte_antwort"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "abend",
+        "entity": "quizabende",
+        "label_field": "titel"
+      },
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `rangliste` — you draw its view\nZeigt die Punktetabelle aller Teams dieses Abends: die Antworten der Teams mit Teamname, Tisch und Frage, damit die Punkte je Team ablesbar sind. Erreichbar über den Knopf „Zur Rangliste“.\n\n## The owner's words (read for what the page should feel and say — the plan above decides what it DOES)\n> Wir machen einmal im Monat einen Quizabend im Vereinsheim. Jeder Abend hat einen eigenen Link, der als QR-Code auf den Tischen liegt. Die Moderatorin schaltet im Büro immer genau eine Frage aktiv. Wer den Link öffnet, sieht oben den Abend und groß die gerade aktive Frage mit ihren vier Antworten A bis D, wählt eine Antwort und tippt Teamnamen und Tischnummer ein. Antworten auf eine Frage, die nicht mehr aktiv ist, dürfen nicht zählen. Nach dem Absenden soll das Handy einen kurzen Teamcode zeigen, mit dem man am Ende den Preis abholt, und einen Knopf „Zur Rangliste“ auf eine zweite Seite mit der Punktetabelle aller Teams dieses Abends. Jede Antwort muss zu einem Tisch gehören, den es an diesem Abend wirklich gibt.\n\n## Your hook — everything the page DOES is in it\n`import { useRanglistePage } from '@/lib/journey/pages/Rangliste';` then `const page = useRanglistePage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/RanglisteView.tsx` with `export default function RanglisteView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`RanglistePage` and the view models it returns).\n- The reference: `src/components/public/DesignedList.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · ready — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.list` — the records, search and filters, paging; `page.counters` — the counts the plan names.\n\n## One record per link\n- The page opens as `#/public/rangliste?abend=<id>` and shows ONE `quizabende` record and what belongs to it — no search, no filter, no count over that one record; the record IS the page's subject. Where the purpose above speaks of all records, a search or filters, the link wins: the page shows what this one record holds (G5 on 0.0.670: a programme per event drew a search over one event).\n\n## Lists beside the main part — `page.lists`\n- `page.lists.antworten_der_teams` „Antworten der Teams“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- Every list here is part of the plan: draw each one, its wrapper with `data-display=\"<entity>\"` and each row with `data-display-row={r.id}` — the build walks the page and proves what the list shows (V2 on 0.0.678: a view left out the teacher's times, and the date was picked blind).\n- Never filter or match these records by a reference's text: it is a display name, not a key (G5 on 0.0.670: a view matched it against the title and showed no programme at all).\n- Where the purpose asks for an evaluation (a ranking, a tally, a result per option), compute it from `.records` in the view — count or sum by a field's VALUE (`r.fields[key]`), sort, show the top — and keep `data-display` on its wrapper; otherwise draw the rows in the order they come.\n\n## The planned words — use them as they stand\n- These are the texts the plan decided for this page; where one is given, it is the text (translate nothing, add no second sentence that says the same):\n- above the heading: „Quizabend im Vereinsheim“\n- the lead under the heading: „Hier siehst du den Abend, zu dem die Rangliste gehört.“\n- what an empty list says: „Gerade läuft kein Quizabend. Schau später noch einmal vorbei.“\n- the planned display form of the list: `list` — keep it\n\n## Real examples\n- `.smoke/records.json` holds up to five real records of `quizabende`, `antworten_der_teams` (`{entity: [{id, fields}]}`) when the app has some — read it ONCE to see how long names are, which fields are empty, what a date looks like. Draw for data like that; never copy a record into the page.\n\n## Rules\n- Say nothing the page does not hold: no promise (a reply, a confirmation mail, a callback, a deadline), no claim about availability, prices or rules unless it comes from the hook's data or a control the visitor sees. Wrong: „Wir melden uns innerhalb von 24 Stunden.“ Right: the planned thanks, or what `page.entry.sent` shows.\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every control a thumb presses — button, chip, radio, checkbox, stepper, a map's own controls — has a label and a hit area of at least 44 × 44 px (`min-h-11 min-w-11`); a 28 px radio is a miss on a phone.\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/RanglisteView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "antwortzeit-festhalten",
+      "purpose": "Schreibt beim Eingang einer Antwort den Zeitpunkt der Abgabe aus der Serveruhr in das Feld „Abgegeben am“. Die öffentliche Seite sendet diesen Wert nicht."
+    },
+    {
+      "id": "ungueltige-antwort-entfernen",
+      "purpose": "Prüft jede neue Antwort und löscht sie, wenn die Frage nicht mehr aktiv ist, die Frage nicht zum Abend der Antwort gehört, der Abend nicht läuft oder der Tisch nicht zu diesem Abend gehört. Solche Antworten dürfen nicht zählen."
+    },
+    {
+      "id": "fragen-beim-beenden-deaktivieren",
+      "purpose": "Wird ein Abend bearbeitet, prüft das Werkzeug, ob der Status auf „Beendet“ steht, und schaltet dann alle noch aktiven Fragen dieses Abends ab."
+    },
+    {
+      "id": "fragen-nur-eine-aktiv",
+      "purpose": "Hält in fragen „Frage ist gerade aktiv“ eindeutig: wird es bei einem Datensatz gesetzt, wird es bei allen anderen mit demselben „Abend“ zurückgesetzt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Fragen, Tische und Abende pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Übersicht der Antworten je Frage",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "quizabende": {
+      "titel": "intent:quizabend-anlegen",
+      "datum": "intent:quizabend-anlegen",
+      "link_kennung": "intent:quizabend-anlegen",
+      "status": "intent:abend-beenden"
+    },
+    "tische": {
+      "abend": "intent:quizabend-anlegen",
+      "tischnummer": "intent:quizabend-anlegen"
+    },
+    "fragen": {
+      "aktiv": "tool:fragen-beim-beenden-deaktivieren"
+    },
+    "antworten_der_teams": {
+      "abgegeben_am": "tool:antwortzeit-festhalten"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Welcher Abend läuft gerade und welche Frage ist aktiv",
+      "Anzahl der Antworten auf die aktive Frage",
+      "Punktestand der Teams des laufenden Abends"
+    ],
+    "hints": [
+      "Es soll immer nur eine Frage je Abend aktiv sein",
+      "Der Link und QR-Code je Abend kommt aus der Link-Kennung"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

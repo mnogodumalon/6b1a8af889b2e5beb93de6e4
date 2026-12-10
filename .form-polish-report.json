@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "Quizabende": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "datum",
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es nur Stammdaten eines Quizabends ohne numerische Berechnung gibt."
+    },
+    "Tische": {
+      "placeholders_set": 2,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten mit Tischnummer und Quizabend-Verknüpfung, keine numerische Rechenkette und keine sinnvollen Standardwerte."
+    },
+    "Fragen": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "punkte"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da Fragen reine Stammdaten ohne Datums-, Preis- oder Mengenbezug sind."
+    },
+    "Antworten der Teams": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formel, da das Formular nur eine Antwort erfasst und die Punkte der Frage nicht ohne Fallunterscheidung (richtig/falsch) berechnet werden können."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "QuizabendeDialog.tsx": {
+    "titel": "z. B. Frühlings-Quiz",
+    "datum": "Wann findet der Abend statt?",
+    "link_kennung": "z. B. fruehlings-quiz-2026"
+  },
+  "TischeDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "tischnummer": "z. B. Tisch 7"
+  },
+  "FragenDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "reihenfolge": "z. B. 1",
+    "fragetext": "Wie lautet die Frage?",
+    "antwort_a": "z. B. Paris",
+    "antwort_b": "z. B. London",
+    "antwort_c": "z. B. Rom",
+    "antwort_d": "z. B. Madrid",
+    "punkte": "z. B. 10"
+  },
+  "AntwortenDerTeamsDialog.tsx": {
+    "abend": "Welcher Quizabend?",
+    "frage": "Welche Frage?",
+    "teamname": "z. B. Die Quizfüchse",
+    "tisch": "Welcher Tisch?",
+    "teamcode": "z. B. TEAM-4821",
+    "abgegeben_am": "Wann wurde abgegeben?"
+  }
+}

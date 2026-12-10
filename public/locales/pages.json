@@ -1,0 +1,40 @@
+{
+  "pages": {
+    "en": {
+      " — Sieger: {0}": " — Winner: {0}",
+      "Abend beenden": "End Evening",
+      "Abend starten": "Start Evening",
+      "Aktive Frage {0}": "Active Question {0}",
+      "Aktivieren": "Activate",
+      "Alle Fragen dieses Abends sind gespielt.": "All questions for this evening have been played.",
+      "Als Nächstes dran": "Up Next",
+      "Antworten (aktive Frage)": "Answers (Active Question)",
+      "Beendet": "Ended",
+      "Der Abend läuft, aber keine Frage ist aktiv — die Gäste sehen nichts. Nächste: Frage {0}.": "The evening is running, but no question is active — guests see nothing. Next: Question {0}.",
+      "Frage aktiv schalten": "Activate Question",
+      "Frage anlegen": "Create Question",
+      "Fragen noch offen": "Questions Remaining",
+      "Für diesen Abend gibt es noch keine Fragen.": "There are no questions for this evening yet.",
+      "Geplant": "Scheduled",
+      "Gerade ist keine Frage aktiv.": "No question is active right now.",
+      "Grün markiert: richtige Antwort (nur für dich sichtbar).": "Marked green: correct answer (visible only to you).",
+      "Lege deinen ersten Quizabend an.": "Create your first quiz night.",
+      "Link & QR-Code für die Tische": "Link & QR Code for the Tables",
+      "Läuft": "Running",
+      "Noch kein Quizabend — leg den ersten an und schalte Fragen live.": "No quiz night yet — create the first one and activate questions live.",
+      "Noch keine Antworten von Teams.": "No answers from teams yet.",
+      "Nächste Frage aktivieren": "Activate Next Question",
+      "Quizabend anlegen": "Create Quiz Night",
+      "Rangliste": "Leaderboard",
+      "Richtig: {0}": "Correct: {0}",
+      "Tisch {0}": "Table {0}",
+      "ohne Tisch": "no table",
+      "{0} von {1} richtig": "{0} of {1} correct",
+      "„{0}“ ist beendet{1}.": "\"{0}\" has ended{1}.",
+      "„{0}“ ist für {1} geplant.": "\"{0}\" is scheduled for {1}.",
+      "„{0}“ läuft — {1} Antworten auf die aktive Frage{2}.": "\"{0}\" is running — {1} answers to the active question{2}.",
+      "„{0}“ läuft, aber noch ohne aktive Frage.": "\"{0}\" is running, but no question is active yet."
+    }
+  },
+  "v": 1
+}
